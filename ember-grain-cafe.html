@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ember & Grain — Wood-Fired Café</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --charcoal: #1C1A18;
+      --ash: #2E2B27;
+      --sienna: #C4622D;
+      --oat: #E8DFD0;
+      --sage: #7A8C6E;
+      --oat-dim: rgba(232,223,208,0.6);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--charcoal);
+      color: var(--oat);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.4rem 3rem;
+      background: linear-gradient(to bottom, rgba(28,26,24,0.95) 0%, transparent 100%);
+      transition: background 0.3s;
+    }
+    nav.scrolled { background: rgba(28,26,24,0.97); }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--oat);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--sienna); }
+
+    .nav-links {
+      display: flex;
+      gap: 2.2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--oat-dim);
+      text-decoration: none;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--oat); }
+
+    .nav-reserve {
+      background: var(--sienna);
+      color: var(--oat) !important;
+      padding: 0.5rem 1.2rem;
+      border-radius: 2px;
+    }
+    .nav-reserve:hover { background: #d97040; color: var(--oat) !important; }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 3rem 5rem;
+      overflow: hidden;
+    }
+
+    /* Dark textured background */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 80% at 70% 60%, rgba(196,98,45,0.18) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 60% at 20% 80%, rgba(196,98,45,0.10) 0%, transparent 60%),
+        linear-gradient(160deg, #0e0d0b 0%, #1c1a18 40%, #241f1a 100%);
+    }
+
+    /* Ember particles */
+    .embers {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .ember {
+      position: absolute;
+      bottom: -10px;
+      border-radius: 50%;
+      background: var(--sienna);
+      opacity: 0;
+      animation: rise var(--dur) ease-in infinite;
+      animation-delay: var(--delay);
+    }
+    @keyframes rise {
+      0%   { transform: translateX(0) translateY(0) scale(1); opacity: 0; }
+      15%  { opacity: 0.9; }
+      60%  { opacity: 0.4; }
+      100% { transform: translateX(var(--drift)) translateY(-90vh) scale(0.2); opacity: 0; }
+    }
+
+    /* Glow line at bottom of hero */
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--sienna), transparent);
+      opacity: 0.4;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--sienna);
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.5rem, 9vw, 8rem);
+      font-weight: 300;
+      line-height: 0.92;
+      letter-spacing: -0.01em;
+      position: relative;
+      max-width: 700px;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--sienna);
+    }
+
+    .hero-sub {
+      margin-top: 1.8rem;
+      font-size: 0.95rem;
+      color: var(--oat-dim);
+      max-width: 340px;
+      line-height: 1.7;
+      position: relative;
+    }
+
+    .hero-cta {
+      margin-top: 2.4rem;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      position: relative;
+    }
+    .btn-primary {
+      background: var(--sienna);
+      color: var(--oat);
+      padding: 0.85rem 2rem;
+      border: none;
+      border-radius: 2px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: #d97040; transform: translateY(-1px); }
+
+    .btn-ghost {
+      color: var(--oat-dim);
+      font-size: 0.82rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(232,223,208,0.25);
+      padding-bottom: 2px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .btn-ghost:hover { color: var(--oat); border-color: var(--oat); }
+
+    /* ── MARQUEE STRIP ── */
+    .marquee-strip {
+      background: var(--sienna);
+      padding: 0.7rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .marquee-track {
+      display: inline-flex;
+      animation: marquee 22s linear infinite;
+    }
+    .marquee-track span {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--oat);
+      padding: 0 2.5rem;
+      letter-spacing: 0.05em;
+      opacity: 0.92;
+    }
+    .marquee-track span::before {
+      content: '·';
+      margin-right: 2.5rem;
+      opacity: 0.5;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ── SECTIONS SHARED ── */
+    section { padding: 6rem 3rem; }
+    .section-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 1.2rem;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      font-weight: 300;
+      line-height: 1.1;
+    }
+    .section-title em { font-style: italic; color: var(--sienna); }
+
+    /* ── MENU ── */
+    .menu-section {
+      background: var(--ash);
+    }
+    .menu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 3.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .menu-tabs {
+      display: flex;
+      gap: 0.3rem;
+    }
+    .tab {
+      background: none;
+      border: 1px solid rgba(232,223,208,0.15);
+      color: var(--oat-dim);
+      padding: 0.4rem 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.2s;
+    }
+    .tab.active, .tab:hover {
+      background: var(--sienna);
+      border-color: var(--sienna);
+      color: var(--oat);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1px;
+      background: rgba(232,223,208,0.06);
+    }
+    .menu-item {
+      background: var(--ash);
+      padding: 1.8rem 1.6rem;
+      transition: background 0.2s;
+    }
+    .menu-item:hover { background: #363129; }
+
+    .menu-item-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      margin-bottom: 0.4rem;
+    }
+    .menu-item-desc {
+      font-size: 0.82rem;
+      color: var(--oat-dim);
+      line-height: 1.55;
+      margin-bottom: 1rem;
+    }
+    .menu-item-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .menu-item-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      color: var(--sienna);
+    }
+    .menu-item-tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--sage);
+      border: 1px solid var(--sage);
+      padding: 0.15rem 0.5rem;
+      border-radius: 2px;
+      opacity: 0.7;
+    }
+
+    .menu-panel { display: none; }
+    .menu-panel.active { display: block; }
+
+    /* ── ABOUT ── */
+    .about-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+    .about-visual {
+      position: relative;
+      height: 480px;
+    }
+    .about-box {
+      position: absolute;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .about-box-main {
+      width: 75%;
+      height: 85%;
+      top: 0; right: 0;
+      background: linear-gradient(135deg, #3a2a1e 0%, #2a1f16 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .about-box-accent {
+      width: 50%;
+      height: 45%;
+      bottom: 0; left: 0;
+      background: var(--ash);
+      border: 1px solid rgba(196,98,45,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .about-stat {
+      text-align: center;
+    }
+    .about-stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3.5rem;
+      font-weight: 300;
+      color: var(--sienna);
+      line-height: 1;
+    }
+    .about-stat-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--oat-dim);
+      margin-top: 0.4rem;
+    }
+
+    /* Illustrated fire in about box */
+    .fire-art {
+      width: 120px;
+      height: 160px;
+    }
+
+    .about-text .section-title { margin-bottom: 1.5rem; }
+    .about-body {
+      color: var(--oat-dim);
+      font-size: 0.95rem;
+      line-height: 1.8;
+      margin-bottom: 2rem;
+    }
+    .about-pillars {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .pillar {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .pillar-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--sienna);
+      margin-top: 0.55rem;
+      flex-shrink: 0;
+    }
+    .pillar-text { font-size: 0.88rem; color: var(--oat-dim); line-height: 1.6; }
+    .pillar-text strong { color: var(--oat); font-weight: 500; }
+
+    /* ── HOURS / LOCATION ── */
+    .info-section {
+      background: var(--ash);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    .info-col {
+      padding: 5rem 3.5rem;
+    }
+    .info-col + .info-col {
+      border-left: 1px solid rgba(232,223,208,0.08);
+    }
+    .hours-table {
+      width: 100%;
+      margin-top: 2rem;
+      border-collapse: collapse;
+    }
+    .hours-table tr {
+      border-bottom: 1px solid rgba(232,223,208,0.07);
+    }
+    .hours-table td {
+      padding: 0.7rem 0;
+      font-size: 0.88rem;
+    }
+    .hours-table td:first-child { color: var(--oat-dim); }
+    .hours-table td:last-child { text-align: right; }
+    .hours-table .today td { color: var(--sienna); font-weight: 500; }
+
+    .location-address {
+      margin-top: 2rem;
+      font-size: 0.95rem;
+      color: var(--oat-dim);
+      line-height: 1.8;
+    }
+    .location-address strong { color: var(--oat); font-weight: 400; display: block; }
+
+    .map-placeholder {
+      margin-top: 1.8rem;
+      height: 180px;
+      background: var(--charcoal);
+      border-radius: 3px;
+      border: 1px solid rgba(232,223,208,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    /* Simple grid map illustration */
+    .map-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(232,223,208,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(232,223,208,0.04) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+    .map-pin {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .map-pin-dot {
+      width: 14px;
+      height: 14px;
+      background: var(--sienna);
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      box-shadow: 0 0 0 4px rgba(196,98,45,0.2);
+    }
+    .map-pin-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--oat-dim);
+    }
+
+    /* ── RESERVATION ── */
+    .reserve-section {
+      text-align: center;
+      padding: 7rem 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .reserve-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(196,98,45,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .reserve-section .section-label { justify-content: center; display: flex; }
+    .reserve-section .section-title { margin: 0 auto 1.5rem; max-width: 500px; }
+    .reserve-section p {
+      color: var(--oat-dim);
+      font-size: 0.95rem;
+      margin-bottom: 2.5rem;
+    }
+    .reserve-form {
+      display: flex;
+      justify-content: center;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .reserve-form input, .reserve-form select {
+      background: var(--ash);
+      border: 1px solid rgba(232,223,208,0.12);
+      color: var(--oat);
+      padding: 0.8rem 1.2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      border-radius: 2px;
+      outline: none;
+      transition: border-color 0.2s;
+      flex: 1;
+      min-width: 140px;
+    }
+    .reserve-form input::placeholder { color: var(--oat-dim); opacity: 0.5; }
+    .reserve-form input:focus, .reserve-form select:focus {
+      border-color: var(--sienna);
+    }
+    .reserve-form select option { background: var(--ash); }
+    .reserve-form .btn-primary { flex: none; white-space: nowrap; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--charcoal);
+      border-top: 1px solid rgba(232,223,208,0.07);
+      padding: 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    .footer-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      color: var(--oat);
+    }
+    .footer-brand span { color: var(--sienna); }
+    .footer-links {
+      display: flex;
+      gap: 1.8rem;
+      list-style: none;
+    }
+    .footer-links a {
+      color: var(--oat-dim);
+      text-decoration: none;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--oat); }
+    .footer-copy {
+      font-size: 0.75rem;
+      color: rgba(232,223,208,0.25);
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links { display: none; }
+      .hero { padding: 0 1.5rem 4rem; }
+      section { padding: 4rem 1.5rem; }
+      .about-section { grid-template-columns: 1fr; gap: 2.5rem; }
+      .about-visual { height: 300px; }
+      .info-section { grid-template-columns: 1fr; }
+      .info-col { padding: 3rem 1.5rem; }
+      .info-col + .info-col { border-left: none; border-top: 1px solid rgba(232,223,208,0.08); }
+      footer { padding: 2rem 1.5rem; flex-direction: column; align-items: flex-start; }
+      .reserve-section { padding: 5rem 1.5rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ember { animation: none; }
+      .marquee-track { animation: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <a href="#" class="nav-logo">Ember <span>&</span> Grain</a>
+    <ul class="nav-links">
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#about">Our Story</a></li>
+      <li><a href="#visit">Visit</a></li>
+      <li><a href="#reserve" class="nav-reserve">Reserve a Table</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="embers" id="embers"></div>
+
+    <p class="hero-eyebrow">Wood-fired · Neighbourhood Café · Est. 2019</p>
+    <h1 class="hero-title">Cooked slow,<br><em>eaten well.</em></h1>
+    <p class="hero-sub">Every dish begins at the fire. Seasonal ingredients from farms twenty miles out. A place that earns your Tuesday night.</p>
+    <div class="hero-cta">
+      <a href="#reserve" class="btn-primary">Book a Table</a>
+      <a href="#menu" class="btn-ghost">See the Menu</a>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-strip" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Wood-Fired Bread</span><span>Seasonal Tasting Menu</span><span>Natural Wine</span>
+      <span>Locally Sourced</span><span>Sunday Brunch</span><span>Private Dining</span>
+      <span>Craft Coffee</span><span>Open Late Friday</span>
+      <!-- duplicate for seamless loop -->
+      <span>Wood-Fired Bread</span><span>Seasonal Tasting Menu</span><span>Natural Wine</span>
+      <span>Locally Sourced</span><span>Sunday Brunch</span><span>Private Dining</span>
+      <span>Craft Coffee</span><span>Open Late Friday</span>
+    </div>
+  </div>
+
+  <!-- MENU -->
+  <section class="menu-section" id="menu">
+    <div class="menu-header reveal">
+      <div>
+        <p class="section-label">What we're serving</p>
+        <h2 class="section-title">Today's <em>Menu</em></h2>
+      </div>
+      <div class="menu-tabs">
+        <button class="tab active" onclick="switchTab(event,'breakfast')">Breakfast</button>
+        <button class="tab" onclick="switchTab(event,'lunch')">Lunch</button>
+        <button class="tab" onclick="switchTab(event,'dinner')">Dinner</button>
+      </div>
+    </div>
+
+    <!-- Breakfast -->
+    <div class="menu-panel active" id="panel-breakfast">
+      <div class="menu-grid">
+        <div class="menu-item">
+          <p class="menu-item-name">Sourdough & Cultured Butter</p>
+          <p class="menu-item-desc">Overnight levain baked in the wood oven, served warm with whipped cultured butter and wildflower honey.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$9</span>
+            <span class="menu-item-tag">Vegetarian</span>
+          </div>
+        </div>
+        <div class="menu-item">
+          <p class="menu-item-name">Ember Eggs</p>
+          <p class="menu-item-desc">Farm eggs baked in cast iron with roasted tomatoes, labneh, smoked chilli oil and torn herbs.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$17</span>
+            <span class="menu-item-tag">Gluten Free</span>
+          </div>
+        </div>
+        <div class="menu-item">
+          <p class="menu-item-name">Grain Porridge</p>
+          <p class="menu-item-desc">Slow-cooked farro with toasted hazelnut, poached quince, brown butter and a pinch of cardamom.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$14</span>
+            <span class="menu-item-tag">Vegan</span>
+          </div>
+        </div>
+        <div class="menu-item">
+          <p class="menu-item-name">Smoked Trout Toast</p>
+          <p class="menu-item-desc">House-smoked local trout, crème fraîche, pickled cucumber, capers and dill on thick-cut sourdough.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$19</span>
+          </div>
+        </div>
+        <div class="menu-item">
+          <p class="menu-item-name">Filter Coffee</p>
+          <p class="menu-item-desc">Single origin, rotated weekly. Ask your server about today's provenance and tasting notes.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$5</span>
+            <span class="menu-item-tag">Vegan</span>
+          </div>
+        </div>
+        <div class="menu-item">
+          <p class="menu-item-name">Oat Milk Latte</p>
+          <p class="menu-item-desc">Locally roasted espresso with house-made oat milk, steamed to order. Add a vanilla shot if you like.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$7</span>
+            <span class="menu-item-tag">Vegan</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lunch -->
+    <div class="menu-panel" id="panel-lunch">
+      <div class="menu-grid">
+        <div class="menu-item">
+          <p class="menu-item-name">Charred Brassica Salad</p>
+          <p class="menu-item-desc">Roasted broccoli, radicchio, toasted seeds, pickled shallot and a miso-tahini dressing.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$18</span>
+            <span class="menu-item-tag">Vegan</span>
+          </div>
+        </div>
+        <div class="menu-item">
+          <p class="menu-item-name">Wood-Roasted Chicken</p>
+          <p class="menu-item-desc">Half chicken spatchcocked over the fire, served with grain salad, charred lemon and herb jus.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$26</span>
+          </div>
+        </div>
+        <div class="menu-item">
+          <p class="menu-item-name">Heirloom Tomato Tart</p>
+          <p class="menu-item-desc">Rough-puff pastry, ricotta, heirloom tomatoes, basil oil and aged balsamic. Served warm.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$22</span>
+            <span class="menu-item-tag">Vegetarian</span>
+          </div>
+        </div>
+        <div class="menu-item">
+          <p class="menu-item-name">Smash Burger</p>
+          <p class="menu-item-desc">Double smash patty, aged cheddar, ember-roasted onions, bread & butter pickles, house sauce.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$21</span>
+          </div>
+        </div>
+        <div class="menu-item">
+          <p class="menu-item-name">Miso Soup</p>
+          <p class="menu-item-desc">House dashi, white miso, wakame, silken tofu and spring onion. A quiet thing done right.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$8</span>
+            <span class="menu-item-tag">Vegan</span>
+          </div>
+        </div>
+        <div class="menu-item">
+          <p class="menu-item-name">Natural Wine Glass</p>
+          <p class="menu-item-desc">Rotating selection of low-intervention wines. Ask us what's open today — it's always worth asking.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$14</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dinner -->
+    <div class="menu-panel" id="panel-dinner">
+      <div class="menu-grid">
+        <div class="menu-item">
+          <p class="menu-item-name">Fire-Roasted Bone Marrow</p>
+          <p class="menu-item-desc">Split marrow bones roasted in the wood oven, gremolata, grilled sourdough and flaked sea salt.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$22</span>
+          </div>
+        </div>
+        <div class="menu-item">
+          <p class="menu-item-name">Dry-Aged Côte de Boeuf</p>
+          <p class="menu-item-desc">35-day dry-aged rib on the bone, rested over the fire, served with ember-roasted bone marrow butter.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$68</span>
+            <span class="menu-item-tag">Sharing</span>
+          </div>
+        </div>
+        <div class="menu-item">
+          <p class="menu-item-name">Whole Roasted Cauliflower</p>
+          <p class="menu-item-desc">Slow-roasted over coals, served with chermoula, pomegranate, toasted almonds and labneh.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$28</span>
+            <span class="menu-item-tag">Vegan</span>
+          </div>
+        </div>
+        <div class="menu-item">
+          <p class="menu-item-name">Woodfire Flatbread</p>
+          <p class="menu-item-desc">Hot from the oven — wild mushroom, confit garlic, aged pecorino, thyme and truffle oil.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$24</span>
+            <span class="menu-item-tag">Vegetarian</span>
+          </div>
+        </div>
+        <div class="menu-item">
+          <p class="menu-item-name">Burnt Honey Panna Cotta</p>
+          <p class="menu-item-desc">Silky panna cotta with burnt wildflower honey, compressed stone fruit and a shortbread crumb.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">$14</span>
+            <span class="menu-item-tag">Vegetarian</span>
+          </div>
+        </div>
+        <div class="menu-item">
+          <p class="menu-item-name">Digestif Selection</p>
+          <p class="menu-item-desc">House-infused amaro, aged grappa, or a glass of something sweet. Ask for the trolley.</p>
+          <div class="menu-item-footer">
+            <span class="menu-item-price">from $12</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" style="padding: 6rem 3rem;">
+    <div class="about-section reveal">
+      <div class="about-visual">
+        <div class="about-box about-box-main">
+          <!-- CSS fire illustration -->
+          <svg class="fire-art" viewBox="0 0 120 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="60" cy="148" rx="38" ry="8" fill="rgba(196,98,45,0.2)"/>
+            <!-- Outer flame -->
+            <path d="M60 10 C55 40 30 55 32 90 C33 115 45 135 60 140 C75 135 87 115 88 90 C90 55 65 40 60 10Z" fill="url(#grad1)" opacity="0.85"/>
+            <!-- Middle flame -->
+            <path d="M60 40 C56 60 42 70 44 95 C45 112 53 128 60 132 C67 128 75 112 76 95 C78 70 64 60 60 40Z" fill="url(#grad2)" opacity="0.9"/>
+            <!-- Inner flame -->
+            <path d="M60 70 C57 82 51 90 52 105 C53 116 57 124 60 127 C63 124 67 116 68 105 C69 90 63 82 60 70Z" fill="#E8DFD0" opacity="0.7"/>
+            <defs>
+              <linearGradient id="grad1" x1="60" y1="10" x2="60" y2="140" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#C4622D"/>
+                <stop offset="100%" stop-color="#8B3A1A"/>
+              </linearGradient>
+              <linearGradient id="grad2" x1="60" y1="40" x2="60" y2="132" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#E07A3A"/>
+                <stop offset="100%" stop-color="#C4622D"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="about-box about-box-accent">
+          <div class="about-stat">
+            <div class="about-stat-num">7</div>
+            <div class="about-stat-label">Local farms we source from</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-text">
+        <p class="section-label">Our story</p>
+        <h2 class="section-title">The fire has been<br><em>burning since 2019.</em></h2>
+        <p class="about-body">Ember & Grain grew out of a simple idea: that cooking over a real fire, with real ingredients from people you know by name, produces food worth sitting down for. We built the hearth first, then the kitchen around it.</p>
+        <p class="about-body">Our menu changes every eight weeks as the seasons turn. What doesn't change is where things come from — within twenty miles, from farms we visit on closed Mondays.</p>
+        <div class="about-pillars">
+          <div class="pillar">
+            <div class="pillar-dot"></div>
+            <p class="pillar-text"><strong>Sourced close.</strong> Every main ingredient traced to a named farm or producer within the region.</p>
+          </div>
+          <div class="pillar">
+            <div class="pillar-dot"></div>
+            <p class="pillar-text"><strong>Cooked slowly.</strong> The wood oven runs at 380°C from 6 AM. We don't rush it.</p>
+          </div>
+          <div class="pillar">
+            <div class="pillar-dot"></div>
+            <p class="pillar-text"><strong>Wasted nothing.</strong> Scraps become stocks, stocks become sauces, bread becomes tomorrow's crumb.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOURS / LOCATION -->
+  <section class="info-section" id="visit">
+    <div class="info-col reveal">
+      <p class="section-label">When to find us</p>
+      <h2 class="section-title" style="font-size:2rem;">Opening <em>Hours</em></h2>
+      <table class="hours-table">
+        <tr><td>Monday</td><td>Closed</td></tr>
+        <tr><td>Tuesday – Thursday</td><td>7:30 AM – 9:30 PM</td></tr>
+        <tr class="today"><td>Friday</td><td>7:30 AM – 11:00 PM</td></tr>
+        <tr><td>Saturday</td><td>8:00 AM – 11:00 PM</td></tr>
+        <tr><td>Sunday</td><td>8:00 AM – 4:00 PM</td></tr>
+      </table>
+    </div>
+    <div class="info-col reveal">
+      <p class="section-label">Where to find us</p>
+      <h2 class="section-title" style="font-size:2rem;">Come <em>Find Us</em></h2>
+      <div class="location-address">
+        <strong>14 Millstone Lane</strong>
+        Greenfield Quarter<br>
+        Portland, OR 97201<br><br>
+        <a href="tel:+15035550192" style="color:var(--sienna); text-decoration:none;">(503) 555-0192</a><br>
+        <a href="mailto:hello@emberandgrain.com" style="color:var(--oat-dim); text-decoration:none; font-size:0.85rem;">hello@emberandgrain.com</a>
+      </div>
+      <div class="map-placeholder">
+        <div class="map-grid"></div>
+        <div class="map-pin">
+          <div class="map-pin-dot"></div>
+          <span class="map-pin-label">Ember & Grain</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESERVATION -->
+  <section class="reserve-section" id="reserve">
+    <p class="section-label">Join us</p>
+    <h2 class="section-title reveal">Reserve your <em>table</em></h2>
+    <p class="reveal">Walk-ins always welcome — but a table means we're ready for you.</p>
+    <div class="reserve-form reveal">
+      <input type="text" placeholder="Your name" />
+      <input type="date" style="color-scheme: dark;" />
+      <select>
+        <option value="">Guests</option>
+        <option>1 guest</option>
+        <option>2 guests</option>
+        <option>3 guests</option>
+        <option>4 guests</option>
+        <option>5+ guests</option>
+      </select>
+      <select>
+        <option value="">Time</option>
+        <option>7:30 AM</option>
+        <option>12:00 PM</option>
+        <option>6:00 PM</option>
+        <option>7:00 PM</option>
+        <option>8:00 PM</option>
+      </select>
+      <button class="btn-primary" onclick="handleReservation()">Book Table</button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">Ember <span>&</span> Grain</div>
+    <ul class="footer-links">
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#visit">Visit</a></li>
+      <li><a href="#reserve">Reserve</a></li>
+    </ul>
+    <p class="footer-copy">© 2026 Ember & Grain. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // ── Ember particles ──
+    const embers = document.getElementById('embers');
+    const count = 22;
+    for (let i = 0; i < count; i++) {
+      const e = document.createElement('div');
+      e.classList.add('ember');
+      const size = Math.random() * 4 + 2;
+      e.style.cssText = `
+        width:${size}px; height:${size}px;
+        left:${Math.random() * 100}%;
+        --dur:${Math.random() * 8 + 6}s;
+        --delay:${Math.random() * 10}s;
+        --drift:${(Math.random() - 0.5) * 120}px;
+        filter: blur(${Math.random() * 1}px);
+        background: hsl(${20 + Math.random()*20}, 80%, ${50 + Math.random()*20}%);
+      `;
+      embers.appendChild(e);
+    }
+
+    // ── Nav scroll ──
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // ── Scroll reveal ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ── Menu tabs ──
+    function switchTab(e, panel) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+      e.target.classList.add('active');
+      document.getElementById('panel-' + panel).classList.add('active');
+    }
+
+    // ── Reservation ──
+    function handleReservation() {
+      const btn = document.querySelector('.reserve-form .btn-primary');
+      btn.textContent = '✓ Confirmed!';
+      btn.style.background = '#7A8C6E';
+      setTimeout(() => {
+        btn.textContent = 'Book Table';
+        btn.style.background = '';
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
